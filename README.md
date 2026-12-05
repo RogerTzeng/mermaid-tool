@@ -2,71 +2,71 @@
 
 # Mermaid Studio
 
-### 把 Mermaid 程式碼，變成能分享、能繼續編輯的圖表。
+### Turn Mermaid code into diagrams you can share and keep editing.
 
-即時預覽 · 滑鼠縮放與拖移 · 四種格式匯出 · 繁體中文 / English
+Live Preview · Pan & Zoom · 4 Export Formats · 繁體中文 / English
 
-**繁體中文** | [English](README.en.md)
+**English** | [繁體中文](README.zh-TW.md)
 
-**[🚀 立即線上使用](https://rogertzeng.github.io/mermaid-tool/)** · [快速上手](#快速上手) · [本機執行](#本機執行)
+**[🚀 Try It Online](https://rogertzeng.github.io/mermaid-tool/)** · [Quick Start](#quick-start) · [Run Locally](#run-locally)
 
-無須註冊 · 無須 API key · 圖表在瀏覽器內處理
+No sign-up · No API key · Processed locally in your browser
 
 </div>
 
 ---
 
-寫好流程，只是第一步。**Mermaid Studio** 讓你一邊編寫、一邊預覽，再依需求下載圖片，或匯出到 **draw.io / Excalidraw** 繼續調整文字、節點與連線。
+Writing the diagram is only the first step. **Mermaid Studio** lets you edit and preview in real time, then download ready-to-share images or export to **draw.io / Excalidraw** to keep refining text, shapes, and connectors.
 
-適合整理系統流程、撰寫技術文件，以及呈現服務互動或多代理協作的時序。
+Built for documenting system architecture, writing technical specs, and illustrating service interactions or multi-agent workflows.
 
-## ✨ 你可以做什麼
+## ✨ What You Can Do
 
-| 功能 | 使用體驗 |
+| Feature | Experience |
 | --- | --- |
-| ⚡ 即時預覽 | 貼上 Mermaid 程式碼，停止輸入後自動更新圖表 |
-| 🖱️ 自由查看 | 滾輪以游標為中心縮放、滑鼠左鍵拖移，一鍵符合視窗 |
-| 🧩 接著編輯 | 匯出 draw.io、Excalidraw，保留可編輯的圖形與文字 |
-| 🖼️ 分享圖表 | 下載 PNG 或 SVG，放進簡報、文件與專案說明 |
-| 🌐 雙語介面 | 切換繁體中文 / English，瀏覽器會記住你的選擇 |
-| 🔒 瀏覽器內處理 | 不會將圖表程式碼與轉檔資料上傳至後端 |
+| ⚡ Live Preview | Paste Mermaid code and watch the diagram update automatically as you pause typing |
+| 🖱️ Smooth Navigation | Cursor-centered wheel zoom, click-and-drag panning, touch pinch-zoom, fullscreen preview, and one-click fit to view |
+| 🧩 Keep Editing | Export to draw.io and Excalidraw with editable shapes, text, and connectors preserved |
+| 🖼️ Ready to Share | Download PNG or SVG for slides, docs, and project READMEs |
+| 🌐 Bilingual UI | Switch between Traditional Chinese and English; your preference is saved in the browser |
+| 🔒 Browser-Only Processing | Your diagram code and exported files never leave your browser |
 
-## 🚀 快速上手
+## 🚀 Quick Start
 
-1. **[開啟 Mermaid Studio](https://rogertzeng.github.io/mermaid-tool/)**。
-2. 貼上 Mermaid 程式碼、匯入 `.mmd` / `.mermaid` 檔案，或選擇內建範例。
-3. 用滾輪縮放、按住滑鼠左鍵拖移，確認圖表內容。
-4. 輸入檔名，選擇需要的格式下載。
+1. **[Open Mermaid Studio](https://rogertzeng.github.io/mermaid-tool/)**.
+2. Paste Mermaid code, import a `.mmd` / `.mermaid` file, or pick a built-in example.
+3. Zoom with the scroll wheel (or pinch on touchscreens) and drag to inspect the diagram.
+4. Enter a file name and choose your preferred export format.
 
-> 想先試試看？內建 16 種圖表範例——包含流程圖（審核流程、分組與服務、多行與分支）、多代理時序圖、電商 ERD、類別圖、狀態機、甘特圖、圓餅圖、Git 分支圖、心智圖、時間軸、使用者旅程圖、象限圖、XY 趨勢圖與任務看板——可以直接載入體驗。
+> Want to try it right away? Load one of the built-in examples—including flowcharts (Approval Workflow, Groups & Services, Multiline & Branches), Multi-Agent Sequence Diagram, E-commerce ERD, Class, State, Gantt, Pie, Git Graph, Mindmap, Timeline, Journey, Quadrant, XY Chart, and Kanban.
 
-## 📦 一張圖，四種用法
+## 📦 One Diagram, Four Formats
 
-| 格式 | 適合用途 | 匯出內容 |
+| Format | Best For | Export Contents |
 | --- | --- | --- |
-| **PNG** | 簡報、訊息分享 | 白色背景、兩倍解析度圖片 |
-| **SVG** | 文件、縮放檢視 | 保留 Mermaid 預覽外觀的向量圖片 |
-| **draw.io** | 調整布局、協作製圖 | 可編輯的 `.drawio` 節點、文字、群組與連線 |
-| **Excalidraw** | 視覺討論、延伸構圖 | 可編輯的 `.excalidraw` 圖形、文字與箭頭 |
+| **PNG** | Slides, chat, quick sharing | White background, 2× resolution raster image |
+| **SVG** | Docs, crisp scaling | Vector image preserving the exact Mermaid preview appearance |
+| **draw.io** | Layout tweaking, collaborative editing | Editable `.drawio` shapes, text, groups, and connectors |
+| **Excalidraw** | Visual brainstorming, further sketching | Editable `.excalidraw` shapes, text, and arrows |
 
-**繼續編輯：** 在 draw.io / diagrams.net 選擇「檔案 → 開啟」；在 Excalidraw 使用「開啟」，或直接拖入匯出檔。
+**Continue editing:** In draw.io / diagrams.net, use **File → Open**; in Excalidraw, use **Open** or drag and drop the exported file onto the canvas.
 
-> 可編輯格式保留結構與大致布局，字型、線條與部分樣式可能和 Mermaid 預覽不同。若需要保留預覽外觀，請選 PNG 或 SVG。
+> Editable exports preserve structure and approximate layout; fonts, strokes, and some styles may differ from the Mermaid preview. If you need pixel-accurate preview fidelity, export as PNG or SVG.
 
-## 📝 支援的圖表與語法
+## 📝 Supported Diagrams & Syntax
 
-完整支援 Mermaid 12 內建圖表類型與設定語法：
+Full support for Mermaid 12 built-in diagram types and configuration syntax:
 
-- **核心架構與流程**：`flowchart` / `graph`（含 `flowchart-elk`）、`sequenceDiagram`、`erDiagram`、`classDiagram`、`stateDiagram` / `stateDiagram-v2`、`architecture`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`requirementDiagram`、`block`
-- **專案、排程與發想**：`gantt`、`mindmap`、`timeline`、`journey`、`kanban`、`gitGraph`
-- **數據與視覺化**：`pie`、`quadrantChart`、`xychart`、`sankey`、`packet`、`radar-beta`、`treemap`、`venn-beta`、`treeView-beta`、`ishikawa`、`eventmodeling`、`agentflow-beta`、`swimlane-beta`、`usecase-beta`、`wardley-beta`、`cynefin-beta`、`railroad-beta`
-- **設定語法**：支援 YAML frontmatter（`--- title / config ---`）與 `%%{init: ...}%%` 主題與樣式設定（維持 `securityLevel: strict` 與純 SVG 輸出）。
+- **Architecture & Flows**: `flowchart` / `graph` (including `flowchart-elk`), `sequenceDiagram`, `erDiagram`, `classDiagram`, `stateDiagram` / `stateDiagram-v2`, `architecture`, `C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`, `requirementDiagram`, `block`
+- **Planning, Timelines & Ideation**: `gantt`, `mindmap`, `timeline`, `journey`, `kanban`, `gitGraph`
+- **Data & Visualization**: `pie`, `quadrantChart`, `xychart`, `sankey`, `packet`, `radar-beta`, `treemap`, `venn-beta`, `treeView-beta`, `ishikawa`, `eventmodeling`, `agentflow-beta`, `swimlane-beta`, `usecase-beta`, `wardley-beta`, `cynefin-beta`, `railroad-beta`
+- **Configuration**: Supports YAML frontmatter (`--- title / config ---`) and `%%{init: ...}%%` theme/style directives (while enforcing `securityLevel: strict` and pure SVG output).
 
-所有圖表皆支援即時預覽與四種格式匯出（PNG / SVG / draw.io / Excalidraw）。特殊形狀可能依轉換器能力簡化為基本形狀。
+All diagram types support live preview and all four export formats (PNG / SVG / draw.io / Excalidraw). Specialized shapes may be simplified to basic shapes depending on converter capabilities.
 
-## 💻 本機執行
+## 💻 Run Locally
 
-需要 **Node.js 22.12 以上**（建議 Node.js 24）與 npm。
+Requires **Node.js 22.12+** (Node.js 24 recommended) and npm.
 
 ```bash
 git clone https://github.com/RogerTzeng/mermaid-tool.git
@@ -75,39 +75,39 @@ npm ci
 npm run dev
 ```
 
-開啟終端機顯示的網址，預設為 `http://127.0.0.1:5173`。按 `Ctrl+C` 停止伺服器。
+Open the URL printed in your terminal (default: `http://127.0.0.1:5173`). Press `Ctrl+C` to stop the server.
 
-首次安裝需要網路；完成安裝後，本機開發及正式版本不依賴 CDN。推送至 `main` 時，GitHub Actions 會自動建置並更新 GitHub Pages 網站。
+Internet access is only needed for the initial install; once installed, both local development and production builds have zero CDN dependencies. Pushing to `main` triggers GitHub Actions to automatically build and deploy to GitHub Pages.
 
 <details>
-<summary>開發指令</summary>
+<summary>Development Commands</summary>
 
 ```bash
-npm test                # 單元測試
-npm run typecheck       # 型別檢查
-npm run build           # 建置正式版本至 dist/
-npm run preview         # 預覽正式版本
+npm test                # Run unit tests
+npm run typecheck       # Run TypeScript type checking
+npm run build           # Build production bundle to dist/
+npm run preview         # Preview the production build
 ```
 
-瀏覽器整合測試：
+Browser integration tests:
 
 ```bash
 npx playwright install chromium
 npm run test:browser
 ```
 
-首次下載 Chromium 需要網路；Linux 可能需要另外安裝瀏覽器系統相依套件。
+Downloading Chromium for the first time requires internet access; on Linux you may also need to install system browser dependencies.
 
 </details>
 
-## 📌 使用提醒
+## 📌 Notes & Limits
 
-- **記得保存原始碼**：重新整理會清除當次輸入；目前沒有雲端儲存。
-- 以桌面版 Chrome / Edge 為主要使用環境。
-- 原始碼上限為 50,000 字元，流程圖最多 500 條連線。PNG 單邊上限為 16,384 像素、總面積上限為 64,000,000 像素；大型圖表可改用 SVG。
-- 不支援互動 `click` 指令、外部圖片與圖示，或將編輯檔反向匯入並轉回 Mermaid。
-- 語法錯誤或預覽更新期間會暫停下載；無法安全轉換的可編輯匯出會顯示原因。
+- **Save your source code**: Refreshing the page clears your current input; there is no cloud storage.
+- Optimized for desktop Chrome / Edge.
+- Source code limit is 50,000 characters, with up to 500 edges for flowcharts. PNG export is capped at 16,384 px per side and 64,000,000 total pixels; use SVG for larger diagrams.
+- Interactive `click` directives, external images/icons, and reverse-importing edited files back into Mermaid are not supported.
+- Downloads are paused while there are syntax errors or while the preview is updating; editable exports that cannot be converted safely will report the reason.
 
 ---
 
-使用 **React · TypeScript · Vite · Mermaid** 建置。已通過單元測試、瀏覽器整合測試與正式建置，並完成 draw.io、Excalidraw 匯出檔的開檔驗收。
+Built with **React · TypeScript · Vite · Mermaid**. Verified with unit tests, Playwright browser integration tests, production builds, and import checks in both draw.io and Excalidraw.
