@@ -53,6 +53,8 @@ export function extractDiagramHeader(source: string): string | undefined {
     .find((line) => line && !line.startsWith('%%'));
 }
 
+const CLICK_SUPPORTED_RE = /^(?:flowchart(?:-elk)?|graph|classDiagram(?:-v2)?|gantt)\b/;
+
 export function checkSource(source: string): void {
   if (!source.trim()) throw new Error('貼上 Mermaid 程式碼，或載入一個範例。');
   if (source.length > MAX_SOURCE_LENGTH) throw new Error('程式碼超過 50,000 字元，請縮小圖表。');
@@ -60,7 +62,11 @@ export function checkSource(source: string): void {
   if (!first || !DIAGRAM_DECLARATIONS.some((pattern) => pattern.test(first))) {
     throw new Error('不支援的 Mermaid 圖表宣告，請以有效的圖表類型開頭（如 flowchart、sequenceDiagram、erDiagram、classDiagram 等）。');
   }
-  if (/^\s*click\s/m.test(source) || /@\{[^}]*\b(img|icon)\s*:/s.test(source) || /<\s*(img|image|iframe|script)\b/i.test(source)) {
+  if (
+    (CLICK_SUPPORTED_RE.test(first) && /^\s*click\s/m.test(source)) ||
+    /@\{[^}]*\b(img|icon)\s*:/s.test(source) ||
+    /<\s*(img|image|iframe|script)\b/i.test(source)
+  ) {
     throw new Error('不支援互動 click 指令、外部圖片或圖示，請改用一般文字節點。');
   }
 }

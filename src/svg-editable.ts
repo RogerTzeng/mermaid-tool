@@ -139,15 +139,22 @@ function extractTextContent(textEl: SVGTextElement): string {
   return (textEl.textContent ?? '').trim();
 }
 
+function parseSvg(svg: string): SVGSVGElement | null {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'svg') return null;
+  return document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+}
+
 export function svgToEditableElements(svg: string): SvgEditableResult {
   const host = document.createElement('div');
   host.style.cssText = 'position:absolute;opacity:0;pointer-events:none;left:-99999px;top:-99999px';
-  host.innerHTML = svg;
+  const parsedRoot = parseSvg(svg);
+  if (!parsedRoot) throw new Error('無法產生有效的 SVG 預覽。');
+  host.append(parsedRoot);
   document.body.append(host);
 
   try {
-    const root = host.querySelector('svg');
-    if (!root) throw new Error('無法產生有效的 SVG 預覽。');
+    const root = parsedRoot;
     const rootCtm = root.getScreenCTM();
     if (!rootCtm) throw new Error('無法讀取 SVG 座標系統。');
     const inverseRoot = rootCtm.inverse();
@@ -207,7 +214,8 @@ export function svgToEditableElements(svg: string): SvgEditableResult {
       const hasStroke = Boolean(stroke && stroke.hex !== 'transparent' && strokeWidth > 0);
       if (!hasFill && !hasStroke) return;
 
-      const opacityVal = Math.round(Math.max(0, Math.min(1, Number.parseFloat(computed.opacity) || 1)) * 100);
+      const parsedOpacity = Number.parseFloat(computed.opacity);
+      const opacityVal = Math.round(Math.max(0, Math.min(1, Number.isFinite(parsedOpacity) ? parsedOpacity : 1)) * 100);
       if (opacityVal <= 0) return;
 
       const id = nextId(type);
@@ -246,12 +254,13 @@ export function svgToEditableElements(svg: string): SvgEditableResult {
       if (Math.hypot(bounds.width, bounds.height) < 0.5) return;
       const fill = closed ? parseColor(computed.fill) : undefined;
       const stroke = parseColor(computed.stroke);
-      const strokeWidth = Number.parseFloat(computed.strokeWidth) || 1;
+      const strokeWidth = Number.parseFloat(computed.strokeWidth) || 0;
       const hasFill = Boolean(fill && fill.hex !== 'transparent');
       const hasStroke = Boolean(stroke && stroke.hex !== 'transparent' && strokeWidth > 0);
       if (!hasFill && !hasStroke) return;
 
-      const opacityVal = Math.round(Math.max(0, Math.min(1, Number.parseFloat(computed.opacity) || 1)) * 100);
+      const parsedOpacity = Number.parseFloat(computed.opacity);
+      const opacityVal = Math.round(Math.max(0, Math.min(1, Number.isFinite(parsedOpacity) ? parsedOpacity : 1)) * 100);
       if (opacityVal <= 0) return;
 
       const [originX, originY] = points[0];

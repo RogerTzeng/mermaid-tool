@@ -51,12 +51,16 @@ test('creates nested editable groups with relative coordinates and standalone no
 test('supports shape mapping and free-ended lines', () => {
   const result = toDrawio([
     node('round', { roundness: { type: 3 } }), node('circle', { type: 'ellipse' }), node('choice', { type: 'diamond' }),
+    node('note', { type: 'text', text: 'standalone note', originalText: 'standalone note' }),
     node('line', { type: 'line', points: [[0, 0], [-20, 60]], strokeStyle: 'dashed' }),
     node('er', { type: 'arrow', points: [[0, 0], [100, 0]], startArrowhead: 'crowfoot_one', endArrowhead: 'crowfoot_one_or_many' }),
   ], 'shapes');
   for (const style of ['rounded=1', 'ellipse', 'rhombus', 'dashed=1', 'endArrow=none', 'startArrow=ERone', 'endArrow=ERoneToMany']) assert.ok(result.includes(style));
   assert.match(result, /as="sourcePoint"/);
   assert.match(result, /as="targetPoint"/);
+  const textCell = result.match(/<mxCell[^>]*value="standalone note"[^>]*>/)?.[0] ?? '';
+  assert.equal((textCell.match(/strokeColor=/g) ?? []).length, 1);
+  assert.equal((textCell.match(/fillColor=/g) ?? []).length, 1);
 });
 
 test('fails explicitly for raster fallback, duplicate IDs, invalid geometry and lost bindings', () => {

@@ -153,24 +153,28 @@ export function App() {
   const fitScale = diagram ? Math.max(0.01, Math.min((viewport.width - 64) / diagram.width, (viewport.height - 64) / diagram.height, expanded ? 4 : 1)) : 1;
   const scale = zoom === 'fit' ? fitScale : zoom;
   const ready = Boolean(diagram && diagram.source === source && !pending && !error);
+  const wheelState = useRef({ ready, scale, fitScale });
+  wheelState.current = { ready, scale, fitScale };
 
   useEffect(() => {
-    const node = preview.current!;
+    const node = preview.current;
+    if (!node) return;
     function wheel(event: WheelEvent) {
-      if (!ready) return;
+      const state = wheelState.current;
+      if (!state.ready) return;
       event.preventDefault();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientHeight : 1);
-      const nextScale = Math.max(Math.min(0.1, fitScale), Math.min(4, scale * Math.exp(-delta * 0.002)));
-      const rect = node.getBoundingClientRect();
-      const x = event.clientX - rect.left - node.clientWidth / 2;
-      const y = event.clientY - rect.top - node.clientHeight / 2;
-      const ratio = nextScale / scale;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node!.clientHeight : 1);
+      const nextScale = Math.max(Math.min(0.1, state.fitScale), Math.min(4, state.scale * Math.exp(-delta * 0.002)));
+      const rect = node!.getBoundingClientRect();
+      const x = event.clientX - rect.left - node!.clientWidth / 2;
+      const y = event.clientY - rect.top - node!.clientHeight / 2;
+      const ratio = nextScale / state.scale;
       setPan((current) => ({ x: x - (x - current.x) * ratio, y: y - (y - current.y) * ratio }));
       setZoom(nextScale);
     }
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
-  }, [ready, scale, fitScale]);
+  }, []);
 
   function endPointer(id: number) {
     pointers.current.delete(id);

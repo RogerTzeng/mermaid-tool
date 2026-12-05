@@ -121,6 +121,7 @@ async function editableScene(source: string, svg: string) {
   if (!isSequence && matchedEdges.size !== styles.edges.size) {
     throw new Error('轉換結果的連線數量與預覽不符，已停止匯出以避免遺失連線。');
   }
+  const uniqueById = new Map(unique.map((item) => [item.id, item]));
   const converted = convertToExcalidrawElements(unique, { regenerateIds: false });
   // Conversion can resize shapes and move endpoints/labels. Restore the SVG
   // coordinates after creating native elements, then bind that exact geometry.
@@ -135,7 +136,7 @@ async function editableScene(source: string, svg: string) {
       return { ...element, ...position };
     }
     if (element.type !== 'arrow') return element;
-    const original = unique.find((item) => item.id === element.id);
+    const original = uniqueById.get(element.id);
     if (original?.type !== 'arrow' || !original.points) return element;
     const points: [number, number][] = original.points.map(([x, y]: readonly [number, number]) => [x, y]);
     return { ...element, x: original.x ?? element.x, y: original.y ?? element.y, points,

@@ -15,6 +15,7 @@ export function renderDiagram(source: string, isCurrent: () => boolean): Promise
   return diagramQueue.run(async () => {
     if (!isCurrent()) return;
     checkSource(source);
+    // Re-initialize on every render so themes/config from prior frontmatter or %%{init}%% directives never leak.
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',

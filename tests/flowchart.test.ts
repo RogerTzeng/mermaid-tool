@@ -78,11 +78,15 @@ test('rejects empty, unknown diagram types, and oversized input', () => {
 test('rejects external image and interaction features', () => {
   for (const code of [
     'flowchart TD\nclick A callback',
+    'classDiagram\nclick User callback',
+    'gantt\nclick task1 href "https://example.com"',
     'flowchart TD\nA@{ img: "https://example.com/a.png" }',
     'flowchart TD\nA["<img src=x>"]',
   ]) {
     assert.throws(() => checkSource(code));
   }
+  assert.doesNotThrow(() => checkSource('mindmap\n  root\n    click to explore'));
+  assert.doesNotThrow(() => checkSource('kanban\n  Todo\n    t1[click item]'));
 });
 
 test('creates usable filenames while keeping Chinese characters', () => {

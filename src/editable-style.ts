@@ -4,18 +4,30 @@ export type Bounds = { x: number; y: number; width: number; height: number };
 
 // Use the displayed SVG as the single source of geometry and resolved styles.
 export function previewStyles(svg: string) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'svg') {
+    throw new Error('無法產生有效的 SVG 預覽。');
+  }
   const host = document.createElement('div');
   host.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
-  host.innerHTML = svg;
+  const root = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+  host.append(root);
   document.body.append(host);
-  const root = host.querySelector('svg')!;
   const matrix = (element: SVGGraphicsElement) => root.getScreenCTM()!.inverse().multiply(element.getScreenCTM()!);
   const bounds = (element: SVGGraphicsElement): Bounds => {
     const box = element.getBBox();
     const transform = matrix(element);
-    const a = new DOMPoint(box.x, box.y).matrixTransform(transform);
-    const b = new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(transform);
-    return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y };
+    const corners = [
+      new DOMPoint(box.x, box.y).matrixTransform(transform),
+      new DOMPoint(box.x + box.width, box.y).matrixTransform(transform),
+      new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(transform),
+      new DOMPoint(box.x, box.y + box.height).matrixTransform(transform),
+    ];
+    const xs = corners.map((p) => p.x);
+    const ys = corners.map((p) => p.y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
   };
   const read = (element: Element | null, property: string) => {
     if (!element) return undefined;
@@ -48,6 +60,11 @@ export function previewStyles(svg: string) {
       const shape = node.querySelector<SVGGraphicsElement>('.label-container, rect, polygon, circle, ellipse, path');
       if (shape) nodes.set(id, { ...styles(shape), ...bounds(shape), label: label(node) });
     }
+    const edgeLabels = new Map<string, Element>();
+    for (const element of host.querySelectorAll('.edgeLabels .label')) {
+      const dataId = element.getAttribute('data-id');
+      if (dataId && !edgeLabels.has(dataId)) edgeLabels.set(dataId, element);
+    }
     const edges = new Map<string, ReturnType<typeof styles> & { points: Point[]; label: ReturnType<typeof label> }>();
     for (const edge of host.querySelectorAll<SVGPathElement>('.edgePaths path.flowchart-link')) {
       const id = edge.getAttribute('data-id') ?? edge.id.replace(`${root.id}-`, '');
@@ -59,8 +76,8 @@ export function previewStyles(svg: string) {
         const p = edge.getPointAtLength(length * i / samples).matrixTransform(transform);
         points.push([p.x, p.y]);
       }
-      const edgeLabel = [...host.querySelectorAll('.edgeLabels .label')].find((element) => element.getAttribute('data-id') === id);
-      edges.set(id, { ...styles(edge), points: simplifyPath(points), label: label(edgeLabel ?? null) });
+      const edgeLabel = edgeLabels.get(id) ?? null;
+      edges.set(id, { ...styles(edge), points: simplifyPath(points), label: label(edgeLabel) });
     }
     return { nodes, edges };
   } finally {

@@ -95,6 +95,7 @@ export function toDrawio(input: readonly DiagramElement[], name: string): string
   const elements = input.filter((element) => !element.isDeleted);
   assertEditable(elements);
   const elementIds = new Map(elements.map((element, index) => [element.id, `e${index + 1}`]));
+  const elementsById = new Map(elements.map((element) => [element.id, element]));
   const labels = new Map(elements.filter((element) => element.type === 'text' && element.containerId).map((element) => [element.containerId!, element]));
   const groupMembers = new Map<string, DiagramElement[]>();
   const groupParents = new Map<string, string>();
@@ -131,11 +132,12 @@ export function toDrawio(input: readonly DiagramElement[], name: string): string
     const parent = group ? groupIds.get(group) : '1';
     const label = labels.get(element.id) ?? (element.type === 'text' ? element : undefined);
     const value = xml(label?.originalText ?? label?.text ?? '');
+    const isText = element.type === 'text';
     const style = [
       'html=0', 'whiteSpace=wrap', 'fontFamily=Arial',
       `fontSize=${label?.fontSize ?? 20}`, `fontColor=${color(label?.strokeColor, '#1e293b')}`,
-      `strokeColor=${color(element.strokeColor, '#1e293b')}`,
-      `fillColor=${color(element.backgroundColor, 'none')}`,
+      `strokeColor=${isText ? 'none' : color(element.strokeColor, '#1e293b')}`,
+      `fillColor=${isText ? 'none' : color(element.backgroundColor, 'none')}`,
       `strokeWidth=${element.strokeWidth ?? 2}`, `opacity=${element.opacity ?? 100}`,
       `align=${label?.textAlign === 'left' ? 'left' : label?.textAlign === 'right' ? 'right' : 'center'}`,
       `verticalAlign=${label?.verticalAlign === 'top' ? 'top' : label?.verticalAlign === 'bottom' ? 'bottom' : 'middle'}`,
@@ -149,7 +151,7 @@ export function toDrawio(input: readonly DiagramElement[], name: string): string
       const end = element.endBinding?.elementId;
       // Explicit ports keep draw.io from moving endpoints to another side.
       const port = (id: string | undefined, point: { x: number; y: number }, prefix: string) => {
-        const node = elements.find((item) => item.id === id);
+        const node = id ? elementsById.get(id) : undefined;
         if (!node || !node.width || !node.height) return;
         style.push(`${prefix}X=${number((point.x + offset.x - node.x) / node.width)}`,
           `${prefix}Y=${number((point.y + offset.y - node.y) / node.height)}`, `${prefix}Perimeter=0`);
@@ -175,7 +177,7 @@ export function toDrawio(input: readonly DiagramElement[], name: string): string
       }
       cells.push(`<mxCell id="${elementIds.get(element.id)}" value="${value}" parent="${parent}" edge="1"${bindings} style="${xml(style.join(';'))}"><mxGeometry relative="1" as="geometry">${point(points[0], 'sourcePoint')}${point(points[points.length - 1], 'targetPoint')}<Array as="points">${points.slice(1, -1).map((p) => point(p)).join('')}</Array>${labelOffset}</mxGeometry></mxCell>`);
     } else {
-      if (element.type === 'text') style.push('text', 'strokeColor=none', 'fillColor=none');
+      if (isText) style.push('text');
       else if (element.type === 'diamond') style.push('rhombus');
       else if (element.type === 'ellipse') style.push('ellipse');
       else style.push(`rounded=${element.roundness ? 1 : 0}`);
