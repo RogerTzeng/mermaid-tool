@@ -291,7 +291,7 @@ export function svgToEditableElements(svg: string): SvgEditableResult {
         return;
       }
 
-      if (tag === 'g' || tag === 'svg') {
+      if (tag === 'g' || tag === 'svg' || tag === 'switch') {
         let nextGroups = groupIds;
         if (tag === 'g' && (element.classList.contains('node') || element.classList.contains('cluster'))) {
           nextGroups = [nextId('group'), ...groupIds];

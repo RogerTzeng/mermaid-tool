@@ -51,13 +51,16 @@
 
 > 可編輯格式保留結構與大致布局，字型、線條與部分樣式可能和 Mermaid 預覽不同。若需要保留預覽外觀，請選 PNG 或 SVG。
 
-## 📝 支援的圖表
+## 📝 支援的圖表與語法
 
-- **流程圖**：`flowchart` / `graph`，支援 TD、TB、BT、LR、RL 方向，以及分支、連線與 subgraph。
-- **時序圖**：`sequenceDiagram`，支援 participant 別名、自動編號、自我呼叫，以及巢狀 `loop` / `alt` / `else`。
-- **實體關聯圖 (ERD)**：`erDiagram`，支援實體、屬性（PK / FK / UK）、註解與基數關聯線。
+完整支援 Mermaid 12 內建圖表類型與設定語法：
 
-三種圖表皆支援預覽與四種格式匯出。特殊形狀可能依轉換器能力簡化為基本形狀。
+- **核心架構與流程**：`flowchart` / `graph`（含 `flowchart-elk`）、`sequenceDiagram`、`erDiagram`、`classDiagram`、`stateDiagram` / `stateDiagram-v2`、`architecture`、`C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment`、`requirementDiagram`、`block`
+- **專案、排程與發想**：`gantt`、`mindmap`、`timeline`、`journey`、`kanban`、`gitGraph`
+- **數據與視覺化**：`pie`、`quadrantChart`、`xychart`、`sankey`、`packet`、`radar-beta`、`treemap`、`venn-beta`、`treeView-beta`、`ishikawa`、`eventmodeling`、`agentflow-beta`、`swimlane-beta`、`usecase-beta`、`wardley-beta`、`cynefin-beta`、`railroad-beta`
+- **設定語法**：支援 YAML frontmatter（`--- title / config ---`）與 `%%{init: ...}%%` 主題與樣式設定（維持 `securityLevel: strict` 與純 SVG 輸出）。
+
+所有圖表皆支援即時預覽與四種格式匯出（PNG / SVG / draw.io / Excalidraw）。特殊形狀可能依轉換器能力簡化為基本形狀。
 
 ## 💻 本機執行
 
@@ -100,7 +103,7 @@ npm run test:browser
 - **記得保存原始碼**：重新整理會清除當次輸入；目前沒有雲端儲存。
 - 以桌面版 Chrome / Edge 為主要使用環境。
 - 原始碼上限為 50,000 字元，流程圖最多 500 條連線。PNG 單邊上限為 16,384 像素、總面積上限為 64,000,000 像素；大型圖表可改用 SVG。
-- 不支援 init / YAML 設定、互動 click 指令、外部圖片與圖示，或將編輯檔反向匯入並轉回 Mermaid。
+- 不支援互動 `click` 指令、外部圖片與圖示，或將編輯檔反向匯入並轉回 Mermaid。
 - 語法錯誤或預覽更新期間會暫停下載；無法安全轉換的可編輯匯出會顯示原因。
 
 ---

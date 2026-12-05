@@ -243,7 +243,7 @@ export function App() {
             <input ref={fileInput} type="file" accept=".mmd,.mermaid" hidden onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ''; }} />
             <div className="example-bar"><label htmlFor="example">{t("載入範例")}</label><select id="example" defaultValue="" onChange={(event) => { const key = event.target.value as keyof typeof examples; if (key) updateSource(examples[key].code); event.target.value = ''; }}><option value="" disabled>{t("選擇一個流程圖")}</option>{Object.entries(examples).map(([key, example]) => <option key={key} value={key}>{t(example.name)}</option>)}</select></div>
             <div className="code-editor"><div className="editor-gutter" ref={gutter} aria-hidden="true">{source.split('\n').map((_, index) => <div key={index}>{index + 1}</div>)}</div><textarea aria-label={t("Mermaid 程式碼")} value={source} onChange={(event) => updateSource(event.target.value)} onScroll={(event) => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop; }} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" placeholder={language === 'en' ? 'flowchart TD\n    A[Start] --> B[Done]' : 'flowchart TD\n    A[開始] --> B[完成]'} /></div>
-            <div className="editor-footer"><span>flowchart / graph / sequenceDiagram / erDiagram</span><span>{source.length.toLocaleString()} {t("字元")}</span></div>
+            <div className="editor-footer"><span>{t("支援所有 Mermaid 圖表類型與 YAML / init 設定")}</span><span>{source.length.toLocaleString()} {t("字元")}</span></div>
             {fileError && <div className="error-box" role="alert">{t(fileError)}</div>}
             {error && <div className="error-box" role="alert"><strong>{t(error === '預覽模組載入失敗，請重新整理頁面。' ? '預覽載入失敗' : '請檢查程式碼')}</strong><pre>{t(error)}</pre></div>}
           </section>
@@ -303,7 +303,7 @@ export function App() {
           <div className="format-grid">{formats.map((format) => <button className={`format-button format-${format.id}`} key={format.id} disabled={!ready || Boolean(exporting)} onClick={() => void save(format.id)}><span className="format-icon" aria-hidden="true">{format.id === 'png' ? '▧' : format.id === 'svg' ? '◇' : format.id === 'drawio' ? '⊞' : '✎'}</span><span><strong>{exporting === format.id ? t("匯出中…") : format.label}</strong><small>{t(format.detail)}</small></span><span className="download-icon" aria-hidden="true">↓</span></button>)}</div>
           <p className="export-notice" role="status">{notice ? t(notice) : t("可編輯匯出保留結構與大致布局，特殊形狀與部分樣式可能簡化。")}</p>
         </section>
-        <footer className="app-footer"><span>{t("專注流程，讓思路保持清晰。")}</span><span>{t("流程圖、時序圖與 ERD · PNG / SVG / draw.io / Excalidraw")}</span></footer>
+        <footer className="app-footer"><span>{t("專注流程，讓思路保持清晰。")}</span><span>{t("全類型 Mermaid 圖表 · PNG / SVG / draw.io / Excalidraw")}</span></footer>
       </main>
     </div>
   );

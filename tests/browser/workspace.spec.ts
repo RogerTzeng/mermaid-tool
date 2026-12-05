@@ -76,8 +76,8 @@ test('invalid and empty input disable downloads; only the latest edit is shown',
   await editor.fill('flowchart TD\nA[broken');
   await expect(svgButton).toBeDisabled();
   await expect(page.getByRole('alert')).toBeVisible();
-  await editor.fill('classDiagram\nclass User');
-  await expect(page.getByRole('alert')).toContainText('支援 flowchart');
+  await editor.fill('unknownDiagram\nA --> B');
+  await expect(page.getByRole('alert')).toContainText('不支援的 Mermaid 圖表宣告');
   await editor.fill('');
   await expect(page.getByText('你的下一張流程圖，從這裡開始')).toBeVisible();
   await expect(svgButton).toBeDisabled();
@@ -228,10 +228,10 @@ test('switches languages without changing the diagram and remembers the selectio
   await expect(page.getByRole('button', { name: 'Fit to view', exact: true })).toBeEnabled();
   await getDownload(page, 'SVG');
   await expect(page.getByText('Downloaded mermaid-diagram.svg', { exact: true })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Mermaid code' }).fill('classDiagram\nclass User');
-  await expect(page.getByRole('alert')).toContainText('Use a flowchart / graph, sequenceDiagram, or erDiagram declaration.');
+  await page.getByRole('textbox', { name: 'Mermaid code' }).fill('unknownDiagram\nA --> B');
+  await expect(page.getByRole('alert')).toContainText('Unsupported Mermaid diagram declaration.');
   await language.selectOption('zh-TW');
-  await expect(page.getByRole('alert')).toContainText('支援 flowchart');
+  await expect(page.getByRole('alert')).toContainText('不支援的 Mermaid 圖表宣告');
   await language.selectOption('en');
   await page.reload();
   await expect(language).toHaveValue('en');
@@ -298,6 +298,49 @@ test('previews and exports the ERD diagram in all formats', async ({ page }) => 
   expect(scene.elements.some((element: { text?: string }) => element.text?.includes('CUSTOMER'))).toBe(true);
   expect(scene.elements.some((element: { type: string }) => element.type === 'arrow')).toBe(true);
   expect(external).toEqual([]);
+});
+
+test('previews and exports class, state, gantt, pie, gitGraph, mindmap, timeline, journey, quadrant, xychart, kanban, and frontmatter', async ({ page }) => {
+  await page.goto('/');
+  const exampleChecks: { key: keyof typeof examples; expectText: string }[] = [
+    { key: 'class', expectText: 'CreditCardPayment' },
+    { key: 'state', expectText: 'Pending' },
+    { key: 'gantt', expectText: '產品發佈排程' },
+    { key: 'pie', expectText: '自然搜尋' },
+    { key: 'gitGraph', expectText: 'feature/erd' },
+    { key: 'mindmap', expectText: '甘特與心智圖' },
+    { key: 'timeline', expectText: '全圖表類型覆蓋' },
+    { key: 'journey', expectText: '開啟編輯器' },
+    { key: 'quadrant', expectText: '策略投入' },
+    { key: 'xychart', expectText: '季度營收成長' },
+    { key: 'kanban', expectText: '支援更多圖表範例' },
+  ];
+  for (const { key, expectText } of exampleChecks) {
+    await page.getByLabel('載入範例').selectOption(key);
+    await expect(page.getByRole('button', { name: /^SVG/ })).toBeEnabled({ timeout: 10_000 });
+    const svg = (await getDownload(page, 'SVG')).toString();
+    expect(svg, `${key} SVG`).toContain(expectText);
+    expect(svg, `${key} SVG must not contain foreignObject`).not.toContain('<foreignObject');
+    const drawio = (await getDownload(page, 'draw.io')).toString();
+    expect(drawio, `${key} draw.io`).toContain('<mxfile');
+    const scene = JSON.parse((await getDownload(page, 'Excalidraw')).toString());
+    expect(scene.type, `${key} Excalidraw`).toBe('excalidraw');
+    expect(scene.elements.length, `${key} Excalidraw elements`).toBeGreaterThan(0);
+    expect(scene.elements.some((element: { type: string }) => element.type === 'image'), `${key} no raster fallback`).toBe(false);
+  }
+  await page.getByRole('textbox', { name: 'Mermaid 程式碼' }).fill(`---
+title: Frontmatter Demo
+config:
+  theme: forest
+---
+flowchart TD
+    A[Start] --> B[End]`);
+  await expect(page.getByRole('button', { name: /^SVG/ })).toBeEnabled();
+  const frontmatterSvg = (await getDownload(page, 'SVG')).toString();
+  expect(frontmatterSvg).toContain('Frontmatter Demo');
+  expect(frontmatterSvg).not.toContain('<foreignObject');
+  const frontmatterDrawio = (await getDownload(page, 'draw.io')).toString();
+  expect(frontmatterDrawio).toContain('Start');
 });
 
 test('recovers from a missing diagram chunk without losing the draft', async ({ page }) => {

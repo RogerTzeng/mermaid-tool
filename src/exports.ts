@@ -1,4 +1,4 @@
-import { checkSource, safeFilename } from './flowchart';
+import { checkSource, extractDiagramHeader, hasDirectivesOrFrontmatter, safeFilename } from './flowchart';
 import { assertEditable, toDrawio } from './drawio';
 import type { RenderedDiagram } from './render';
 import { diagramQueue } from './serial-queue';
@@ -8,9 +8,10 @@ import { svgToEditableElements } from './svg-editable';
 export type ExportFormat = 'svg' | 'png' | 'drawio' | 'excalidraw';
 
 function isNativeMermaidEditable(source: string): 'flowchart' | 'sequence' | null {
-  const first = source.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('%%'));
+  if (hasDirectivesOrFrontmatter(source)) return null;
+  const first = extractDiagramHeader(source);
   if (!first) return null;
-  if (/^(flowchart|graph)\b/.test(first)) return 'flowchart';
+  if (/^(flowchart|graph)\s+(TD|TB|BT|LR|RL)\b/.test(first)) return 'flowchart';
   if (/^sequenceDiagram\b/.test(first)) return 'sequence';
   return null;
 }
