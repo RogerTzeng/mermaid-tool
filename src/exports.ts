@@ -3,11 +3,58 @@ import { assertEditable, toDrawio } from './drawio';
 import type { RenderedDiagram } from './render';
 import { diagramQueue } from './serial-queue';
 import { previewStyles, type Bounds, type LabelLayout } from './editable-style';
+import { svgToEditableElements } from './svg-editable';
 
 export type ExportFormat = 'svg' | 'png' | 'drawio' | 'excalidraw';
 
+function isNativeMermaidEditable(source: string): 'flowchart' | 'sequence' | null {
+  const first = source.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('%%'));
+  if (!first) return null;
+  if (/^(flowchart|graph)\b/.test(first)) return 'flowchart';
+  if (/^sequenceDiagram\b/.test(first)) return 'sequence';
+  return null;
+}
+
+async function editableSceneFromSvg(svg: string) {
+  const { convertToExcalidrawElements, serializeAsJSON } = await import('@excalidraw/excalidraw');
+  const { skeleton, geometry } = svgToEditableElements(svg);
+  const converted = convertToExcalidrawElements(
+    skeleton as Parameters<typeof convertToExcalidrawElements>[0],
+    { regenerateIds: false },
+  );
+  const routed = converted.map((element) => {
+    const layout = geometry.get(element.id);
+    if (!layout) return element;
+    if (element.type === 'text') {
+      return {
+        ...element,
+        x: layout.x,
+        y: layout.y,
+        width: layout.width,
+        height: layout.height,
+        ...(layout.text !== undefined ? { text: layout.text, originalText: layout.text } : {}),
+        ...(layout.fontSize !== undefined ? { fontSize: layout.fontSize } : {}),
+        ...(layout.strokeColor !== undefined ? { strokeColor: layout.strokeColor } : {}),
+        autoResize: false,
+      };
+    }
+    return {
+      ...element,
+      x: layout.x,
+      y: layout.y,
+      width: layout.width,
+      height: layout.height,
+      ...(layout.points ? { points: layout.points } : {}),
+    };
+  });
+  assertEditable(routed);
+  return { elements: routed, serializeAsJSON };
+}
+
 async function editableScene(source: string, svg: string) {
   checkSource(source);
+  const nativeKind = isNativeMermaidEditable(source);
+  if (!nativeKind) return editableSceneFromSvg(svg);
   const [{ parseMermaidToExcalidraw }, { convertToExcalidrawElements, serializeAsJSON }] = await Promise.all([
     import('@excalidraw/mermaid-to-excalidraw'),
     import('@excalidraw/excalidraw'),
@@ -20,7 +67,7 @@ async function editableScene(source: string, svg: string) {
   // Some converter versions reuse IDs for parallel arrows. Only nodes are binding targets.
   const ids = new Set<string>();
   const styles = previewStyles(svg);
-  const isSequence = /^\s*sequenceDiagram\b/m.test(source);
+  const isSequence = nativeKind === 'sequence';
   const edgeCounts = new Map<string, number>();
   const matchedEdges = new Set<string>();
   const geometry = new Map<string, Bounds & { points?: [number, number][]; label?: LabelLayout }>();

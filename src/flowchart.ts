@@ -8,8 +8,8 @@ export function checkSource(source: string): void {
     throw new Error('第一版不支援 init 指令或 YAML 設定區塊，請保留流程圖程式碼。');
   }
   const first = source.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('%%'));
-  if (!first || !(/^(flowchart|graph)\s+(TD|TB|BT|LR|RL)\b/.test(first) || /^sequenceDiagram\s*(?:;|$)/.test(first))) {
-    throw new Error('支援 flowchart／graph 流程圖與 sequenceDiagram 時序圖，請以對應宣告開頭。');
+  if (!first || !(/^(flowchart|graph)\s+(TD|TB|BT|LR|RL)\b/.test(first) || /^sequenceDiagram\s*(?:;|$)/.test(first) || /^erDiagram\s*(?:;|$)/.test(first))) {
+    throw new Error('支援 flowchart／graph 流程圖、sequenceDiagram 時序圖與 erDiagram 實體關聯圖，請以對應宣告開頭。');
   }
   if (/^\s*click\s/m.test(source) || /@\{[^}]*\b(img|icon)\s*:/s.test(source) || /<\s*(img|image|iframe|script)\b/i.test(source)) {
     throw new Error('第一版不支援互動指令、外部圖片或圖示，請改用一般文字節點。');

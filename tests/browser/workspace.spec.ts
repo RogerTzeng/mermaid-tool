@@ -229,7 +229,7 @@ test('switches languages without changing the diagram and remembers the selectio
   await getDownload(page, 'SVG');
   await expect(page.getByText('Downloaded mermaid-diagram.svg', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Mermaid code' }).fill('classDiagram\nclass User');
-  await expect(page.getByRole('alert')).toContainText('Use a flowchart / graph declaration or sequenceDiagram.');
+  await expect(page.getByRole('alert')).toContainText('Use a flowchart / graph, sequenceDiagram, or erDiagram declaration.');
   await language.selectOption('zh-TW');
   await expect(page.getByRole('alert')).toContainText('支援 flowchart');
   await language.selectOption('en');
@@ -268,6 +268,35 @@ test('previews and exports the multi-agent sequence diagram in all formats', asy
   expect(scene.elements.length).toBeGreaterThan(50);
   expect(scene.elements.some((element: { type: string }) => element.type === 'image')).toBe(false);
   expect(scene.elements.some((element: { text?: string }) => element.text?.includes('Final response'))).toBe(true);
+  expect(external).toEqual([]);
+});
+
+test('previews and exports the ERD diagram in all formats', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url()) && new URL(request.url()).hostname !== '127.0.0.1') external.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByLabel('載入範例').selectOption('erd');
+  await expect(page.getByRole('button', { name: /^SVG/ })).toBeEnabled();
+  const svg = (await getDownload(page, 'SVG')).toString();
+  for (const text of ['CUSTOMER', 'ORDER', 'ORDER_ITEM', 'PRODUCT', 'places', 'contains', 'customer_id']) {
+    expect(svg).toContain(text);
+  }
+  expect(svg).not.toContain('<foreignObject');
+  const png = await getDownload(page, 'PNG');
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  const drawio = (await getDownload(page, 'draw.io')).toString();
+  for (const text of ['CUSTOMER', 'ORDER_ITEM', 'places', 'customer_id']) {
+    expect(drawio).toContain(text);
+  }
+  expect(drawio).toMatch(/ERone|ERmany|ERoneToMany/);
+  const scene = JSON.parse((await getDownload(page, 'Excalidraw')).toString());
+  expect(scene.type).toBe('excalidraw');
+  expect(scene.elements.length).toBeGreaterThan(20);
+  expect(scene.elements.some((element: { type: string }) => element.type === 'image')).toBe(false);
+  expect(scene.elements.some((element: { text?: string }) => element.text?.includes('CUSTOMER'))).toBe(true);
+  expect(scene.elements.some((element: { type: string }) => element.type === 'arrow')).toBe(true);
   expect(external).toEqual([]);
 });
 

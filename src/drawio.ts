@@ -84,6 +84,9 @@ function arrowStyle(head: string | null | undefined): string {
     case 'dot': case 'circle': case 'circle_outline': return 'oval';
     case 'diamond': case 'diamond_outline': return 'diamond';
     case 'bar': return 'dash';
+    case 'crowfoot_one': return 'ERone';
+    case 'crowfoot_many': return 'ERmany';
+    case 'crowfoot_one_or_many': return 'ERoneToMany';
     default: return 'none';
   }
 }

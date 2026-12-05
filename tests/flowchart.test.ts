@@ -36,3 +36,8 @@ test('accepts sequence diagrams with comments and rejects invalid declarations',
   assert.doesNotThrow(() => checkSource('%% comment\nsequenceDiagram\n A->>B: hello'));
   assert.throws(() => checkSource('sequenceDiagramInvalid\n A->>B: hello'));
 });
+
+test('accepts erDiagram with comments and rejects invalid erDiagram declarations', () => {
+  assert.doesNotThrow(() => checkSource('%% comment\nerDiagram\n CUSTOMER ||--o{ ORDER : places'));
+  assert.throws(() => checkSource('erDiagramInvalid\n CUSTOMER ||--o{ ORDER : places'));
+});

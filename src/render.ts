@@ -24,6 +24,7 @@ export function renderDiagram(source: string, isCurrent: () => boolean): Promise
       maxTextSize: 50_000,
       maxEdges: 500,
       flowchart: { curve: 'linear', useMaxWidth: false },
+      er: { useMaxWidth: false },
       suppressErrorRendering: true,
     });
     const host = document.createElement('div');

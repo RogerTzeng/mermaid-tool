@@ -69,7 +69,7 @@ export function previewStyles(svg: string) {
 }
 
 // Retain the rendered curves as editable polylines with subpixel error.
-function simplifyPath(points: Point[]): Point[] {
+export function simplifyPath(points: Point[]): Point[] {
   const first = points[0];
   const last = points[points.length - 1];
   const dx = last[0] - first[0];

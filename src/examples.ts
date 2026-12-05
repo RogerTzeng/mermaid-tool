@@ -79,4 +79,35 @@ export const examples = {
     N-->>O: Pass / Revise / Block
     O-->>U: Final response`,
   },
+  erd: {
+    name: '電商實體關聯圖 (ERD)',
+    code: `erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : "ordered in"
+
+    CUSTOMER {
+        string id PK
+        string name
+        string email UK
+    }
+    ORDER {
+        string id PK
+        string customer_id FK
+        date created_at
+        string status
+    }
+    ORDER_ITEM {
+        string id PK
+        string order_id FK
+        string product_id FK
+        int quantity
+    }
+    PRODUCT {
+        string id PK
+        string sku UK
+        string title
+        decimal price
+    }`,
+  },
 } as const;
